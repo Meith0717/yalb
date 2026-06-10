@@ -5,8 +5,8 @@
 
 namespace yalb {
 
-LBStreaming::LBStreaming(int nx_, int ny_)
-    : nx(nx_), ny(ny_),
+LBStreaming::LBStreaming(int nx_, int ny_, double omega_)
+    : nx(nx_), ny(ny_), omega(omega_),
       f("f", nx, ny, Q),
       f_temp("f_temp", nx, ny, Q),
       density("density", nx, ny),
@@ -89,6 +89,42 @@ void LBStreaming::compute_velocity() {
             } else {
                 vx(x, y) = 0.0;
                 vy(x, y) = 0.0;
+            }
+        });
+    Kokkos::fence();
+}
+
+void LBStreaming::collision() {
+    Kokkos::parallel_for("collision", Kokkos::MDRangePolicy<Kokkos::Rank<2>>({0, 0}, {nx, ny}),
+        KOKKOS_LAMBDA(int x, int y) {
+            const double rho = density(x, y);
+            const double ux = vx(x, y);
+            const double uy = vy(x, y);
+
+            for (int i = 0; i < Q; ++i) {
+                const double cu = cx(i) * ux + cy(i) * uy;
+                const double feq = weight(i) * rho * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * (ux * ux + uy * uy));
+                f(x, y, i) += omega * (feq - f(x, y, i));
+            }
+        });
+    Kokkos::fence();
+}
+
+void LBStreaming::initialize_uniform_with_bump() {
+    Kokkos::deep_copy(f, 0.0);
+    const int cx = nx / 2;
+    const int cy = ny / 2;
+    constexpr double rho_bg = 0.1;
+    constexpr double rho_center = 0.2;
+
+    Kokkos::parallel_for("init_uniform_bump", Kokkos::MDRangePolicy<Kokkos::Rank<2>>({0, 0}, {nx, ny}),
+        KOKKOS_LAMBDA(int x, int y) {
+            double rho = rho_bg;
+            if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < 4) {
+                rho = rho_center;
+            }
+            for (int i = 0; i < Q; ++i) {
+                f(x, y, i) = weight(i) * rho;
             }
         });
     Kokkos::fence();

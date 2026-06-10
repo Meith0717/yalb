@@ -13,10 +13,16 @@ using View2D = Kokkos::View<double**, Kokkos::LayoutRight>;
 
 class LBStreaming {
 public:
-    LBStreaming(int nx, int ny);
+    LBStreaming(int nx, int ny, double omega_ = 1.0);
     
     // Initialize distribution function with a simple pattern
     void initialize_f();
+    
+    // Collision operator
+    void collision();
+    
+    // Initialize with uniform density + center bump (MS3 Test 1)
+    void initialize_uniform_with_bump();
     
     // Compute density field from f
     void compute_density();
@@ -41,6 +47,7 @@ public:
     
 private:
     int nx, ny;
+    double omega;
     View3D f;       // f(x, y, i) - distribution function
     View3D f_temp;  // Temporary storage for streaming
     View2D density; // density(x, y)

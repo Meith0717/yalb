@@ -29,6 +29,7 @@ int main(int argc, char* argv[]) {
 
                 sim.compute_density();
                 sim.compute_velocity();
+
                 char filename[128];
                 snprintf(filename, sizeof(filename), "milestone02_step_%04d.txt", step);
                 sim.write_fields(filename);
