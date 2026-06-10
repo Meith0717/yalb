@@ -114,20 +114,6 @@ void LBStreaming::streaming() {
     Kokkos::fence();
 }
 
-void LBStreaming::run(int steps) {
-    initialize_f();
-    
-    for (int step = 0; step < steps; ++step) {
-        streaming();
-        
-        compute_density();
-        compute_velocity();
-        char filename[128];
-        snprintf(filename, sizeof(filename), "milestone02_step_%04d.txt", step);
-        write_fields(filename);
-    }
-}
-
 void LBStreaming::write_fields(const std::string& filename) const {
     // Create host copies of the views
     auto density_host = Kokkos::create_mirror_view(density);

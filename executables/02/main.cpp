@@ -22,7 +22,17 @@ int main(int argc, char* argv[]) {
         Kokkos::initialize(argc, argv);
         {
             yalb::LBStreaming sim(nx, ny);
-            sim.run(steps);
+            sim.initialize_f();
+
+            for (int step = 0; step < steps; ++step) {
+                sim.streaming();
+
+                sim.compute_density();
+                sim.compute_velocity();
+                char filename[128];
+                snprintf(filename, sizeof(filename), "milestone02_step_%04d.txt", step);
+                sim.write_fields(filename);
+            }
             sim.write_fields("milestone02_output.txt");
             
             std::cout << "\nSimulation complete!" << std::endl;

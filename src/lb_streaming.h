@@ -27,10 +27,6 @@ public:
     // Streaming step with periodic boundary conditions
     void streaming();
     
-    // Run simulation for given number of steps
-    // If save_interval > 0, writes frames every save_interval steps
-    void run(int steps);
-    
     // Accessors for fields (const views for read-only access)
     View3D get_f() const { return f; }
     View2D get_density() const { return density; }
